@@ -5,7 +5,13 @@
     <div class="{{c}}__client-meta">
       {% if data.extra.image %}
         <div class="{{c}}__image-container">
+          {% if data.extra.portfolio %}
+          <a href="{{ get_url(path=data.extra.portfolio) }}" title="{{ data.extra.name }} — portfolio">
+            <img class="{{c}}__client-avatar" src="{{ get_url(path=data.extra.image) }}" alt="{{ data.extra.name }}">
+          </a>
+          {% else %}
           <img class="{{c}}__client-avatar" src="{{ get_url(path=data.extra.image) }}" alt="{{ data.extra.name }}">
+          {% endif %}
         </div>
       {% endif %}
       <div class="{{c}}__client-info">
@@ -14,6 +20,9 @@
         {% endif %}
         {% if data.extra.position %}
           <p class="{{c}}__client-position">{{ data.extra.position }}</p>
+        {% endif %}
+        {% if data.extra.portfolio %}
+          <a class="team-member__portfolio" href="{{ get_url(path=data.extra.portfolio) }}">Portfolio</a>
         {% endif %}
       </div>
     </div>

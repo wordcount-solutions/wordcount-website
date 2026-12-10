@@ -1,0 +1,211 @@
+/*
+ * Styles for the video-portfolio content block (templates/components/video-portfolio.html).
+ * The grid is 3 square tiles across on desktop, 2 on tablets, 1 on phones.
+ * The lightbox is a native <dialog>: it is sized to the video's aspect ratio
+ * (16:9 or 9:16) so it fills most of the viewport while leaving a border of
+ * dimmed page around it. The dialog has no padding, so any click whose target is
+ * the dialog element itself came from the backdrop and closes the player.
+ */
+
+.c-video-portfolio {
+  padding: 24px 0 80px;
+}
+
+.c-video-portfolio__title {
+  margin-bottom: 16px;
+}
+
+.c-video-portfolio__intro {
+  max-width: 720px;
+  margin-bottom: 40px;
+  color: #555;
+}
+
+.c-video-portfolio__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px 32px;
+}
+
+.c-video-portfolio__tile {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.c-video-portfolio__thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #e8e8e8;
+  box-shadow: 0 4px 16px rgba(44, 62, 80, 0.12);
+}
+
+.c-video-portfolio__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.c-video-portfolio__play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  border-radius: 50%;
+  background: rgba(23, 24, 59, 0.6);
+  color: white;
+  font-size: 32px;
+  opacity: 0.85;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.c-video-portfolio__play i {
+  margin-left: 4px;
+}
+
+.c-video-portfolio__tile:hover img,
+.c-video-portfolio__tile:focus-visible img {
+  transform: scale(1.04);
+}
+
+.c-video-portfolio__tile:hover .c-video-portfolio__play,
+.c-video-portfolio__tile:focus-visible .c-video-portfolio__play {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.c-video-portfolio__tile:focus-visible .c-video-portfolio__thumb {
+  outline: 3px solid #1976d2;
+  outline-offset: 3px;
+}
+
+.c-video-portfolio__meta {
+  margin-top: 16px;
+}
+
+.c-video-portfolio__when-where {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #888;
+}
+
+.c-video-portfolio__video-title {
+  margin: 0 0 6px;
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+.c-video-portfolio__description {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #555;
+}
+
+/* Lightbox */
+.c-video-portfolio__dialog {
+  /* Largest 16:9 box that fits in 92% of the viewport. */
+  width: min(92vw, calc(88vh * 16 / 9));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  overflow: visible;
+  background: black;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+}
+
+.c-video-portfolio__dialog.is-vertical {
+  width: min(92vw, calc(88vh * 9 / 16));
+}
+
+.c-video-portfolio__dialog::backdrop {
+  background: rgba(15, 16, 30, 0.82);
+  backdrop-filter: blur(4px);
+}
+
+.c-video-portfolio__frame {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.c-video-portfolio__dialog.is-vertical .c-video-portfolio__frame {
+  aspect-ratio: 9 / 16;
+}
+
+.c-video-portfolio__frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.c-video-portfolio__close {
+  position: absolute;
+  top: -44px;
+  right: -4px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: white;
+  font-size: 36px;
+  line-height: 40px;
+  cursor: pointer;
+  opacity: 0.8;
+}
+
+.c-video-portfolio__close:hover,
+.c-video-portfolio__close:focus-visible {
+  opacity: 1;
+}
+
+@media only screen and (max-width: 1024px) {
+  .c-video-portfolio__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media only screen and (max-width: 600px) {
+  .c-video-portfolio__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* "Portfolio" link on team cards */
+.team-member__portfolio {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 3px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: white;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.team-member__portfolio:hover,
+.team-member__portfolio:focus-visible {
+  background: white;
+  color: #17183b;
+}

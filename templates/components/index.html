@@ -21,6 +21,7 @@
 {% import "components/testimonials-section.html" as testimonials_section %}
 {% import "components/team-section.html" as team_section %}
 {% import "components/team-grid.html" as team_grid %}
+{% import "components/video-portfolio.html" as video_portfolio %}
 {% macro content_blocks(data) %}
 {% for block in data %}
     {% if block.block == "blog-card" %}
@@ -69,6 +70,8 @@
     {{ team_section::team_section(data = block) }}
     {% elif block.block == "team-grid" %}
     {{ team_grid::team_grid(data = block) }}
+    {% elif block.block == "video-portfolio" %}
+    {{ video_portfolio::video_portfolio(data = block) }}
     {% endif %}
 {% endfor %}
 {% endmacro content_blocks %}
