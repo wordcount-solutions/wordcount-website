@@ -11,7 +11,7 @@ cta_button_link = "mailto:inquiries@wordcount.solutions"
 cta_button = "Get in Touch"
 services_button_link = "/services"
 services_button = "Services"
-works_button_link = "/team-page"
+works_button_link = "#team"
 works_button = "See our Team"
 
 [[extra.content_blocks]]
