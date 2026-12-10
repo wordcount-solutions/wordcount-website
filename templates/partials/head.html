@@ -35,17 +35,22 @@
 {% else %}
 {% endif %}
 
-<!-- Featured Image -->
+{# Featured image for link previews (Messages, Slack, social sites). Open Graph
+   needs property="og:image" and an absolute URL; site-root paths go through get_url. #}
 {% if page.extra.seo.featured_image %}
-<meta name="og:image" content="{{ page.extra.seo.featured_image }}" />
-<meta name="twitter:image" content="{{ page.extra.seo.featured_image }}" />
+{% set share_image = page.extra.seo.featured_image %}
 {% elif page.extra.image %}
-<meta name="og:image" content="{{ page.extra.image }}" />
-<meta name="twitter:image" content="{{ page.extra.image }}" />
+{% set share_image = page.extra.image %}
 {% else %}
-<meta property="og:image" content="{{ get_url(path=config.extra.social_media_share_image) }}">
-<meta name="twitter:image" content="{{ get_url(path=config.extra.social_media_share_image) }}">
+{% set share_image = config.extra.social_media_share_image %}
 {% endif %}
+{% if share_image is starting_with("http") %}
+{% set share_image_url = share_image %}
+{% else %}
+{% set share_image_url = get_url(path=share_image) %}
+{% endif %}
+<meta property="og:image" content="{{ share_image_url | safe }}">
+<meta name="twitter:image" content="{{ share_image_url | safe }}">
 
 <!-- Twitter Handle -->
 {% if page.extra.seo.author_twitter_handle %}
