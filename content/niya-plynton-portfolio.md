@@ -3,6 +3,10 @@ title = "Niya Plynton — Video Portfolio"
 description = "Short-form video journalism by Niya Plynton."
 template = "custom_page.html"
 
+[extra.seo]
+# Link-preview image: a 1200x630 collage of the six key frames.
+featured_image = "/images/portfolio/niya-plynton/share.jpg"
+
 [[extra.content_blocks]]
 block = "page-heading"
 title = "Niya Plynton"
