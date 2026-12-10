@@ -18,7 +18,9 @@
               </a>
               {% endif %}
               {% if data.works_button and data.works_button_link %}
-              <a class="works-button c-button c-button--secondary c-button--small" href="{{ get_url(path=data.works_button_link) }}">
+              {# The theme's common.js smooth-scrolls .works-button links with querySelector(href), so an in-page "#id" anchor must stay unchanged. #}
+              {% if data.works_button_link is starting_with("#") %}{% set works_href = data.works_button_link %}{% else %}{% set works_href = get_url(path=data.works_button_link) %}{% endif %}
+              <a class="works-button c-button c-button--secondary c-button--small" href="{{ works_href }}">
                 <span class="circle-bg"><i class="ion ion-md-arrow-down button-arrow"></i></span> {{ data.works_button }}
               </a>
               {% endif %}
