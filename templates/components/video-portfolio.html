@@ -1,8 +1,9 @@
 {#
 Video portfolio grid: one tile per video, driven entirely by page front matter.
 Each tile shows a square key frame plus date, location, title, and description.
-Each tile’s Drive ID feeds the inline video player. Closing the dialog stops
-playback; the original Drive page remains available as a manual fallback. `orientation = "vertical"` sizes the player 9:16.
+A tile links to an MP4 and opens it in a shared native player when supported.
+The MP4 loads only after a click; closing the dialog stops and unloads it.
+The link still opens the MP4 directly without JavaScript.
 #}
 {% macro video_portfolio(data) %}
 {% set c = 'c-video-portfolio' %}
@@ -13,8 +14,8 @@ playback; the original Drive page remains available as a manual fallback. `orien
     <ul class="{{c}}__grid list-reset">
       {% for video in data.videos %}
       <li class="{{c}}__item">
-        <button type="button" class="{{c}}__tile"
-                data-drive-id="{{ video.drive_id }}"
+        <a class="{{c}}__tile" href="{{ get_url(path=video.mp4) }}"
+                data-poster="{{ get_url(path=video.image) }}"
                 data-orientation="{{ video.orientation | default(value='horizontal') }}"
                 data-title="{{ video.title }}"
                 aria-label="Play video: {{ video.title }}">
@@ -22,7 +23,7 @@ playback; the original Drive page remains available as a manual fallback. `orien
             <img src="{{ get_url(path=video.image) }}" alt="" loading="lazy" width="640" height="640">
             <span class="{{c}}__play" aria-hidden="true"><i class="ion ion-ios-play"></i></span>
           </span>
-        </button>
+        </a>
         <div class="{{c}}__meta">
           <p class="{{c}}__when-where">{{ video.date }}{% if video.location %} · {{ video.location }}{% endif %}</p>
           <h3 class="{{c}}__video-title">{{ video.title }}</h3>
@@ -34,61 +35,60 @@ playback; the original Drive page remains available as a manual fallback. `orien
   </div>
 
   <dialog class="{{c}}__dialog" aria-label="Video player">
-    <button type="button" class="{{c}}__close" aria-label="Close video">&times;</button>
+    <div class="{{c}}__toolbar">
+      <a class="{{c}}__direct">Open MP4</a>
+      <button type="button" class="{{c}}__close" aria-label="Close video" autofocus>&times;</button>
+    </div>
     <div class="{{c}}__frame">
-      <video controls playsinline preload="none"></video>
+      <video controls playsinline preload="none" aria-label="Video player"></video>
     </div>
-    <div class="{{c}}__fallback">
-      <span data-playback-status role="status"></span>
-      <a target="_blank" rel="noopener noreferrer">Open in Google Drive</a>
-    </div>
+    <p class="{{c}}__message" role="status"></p>
   </dialog>
 
   <script>
   (function () {
     var root = document.currentScript.closest('.{{c}}');
     var dialog = root.querySelector('.{{c}}__dialog');
-    var player = dialog.querySelector('video');
-    var fallback = dialog.querySelector('.{{c}}__fallback a');
-    var status = dialog.querySelector('[data-playback-status]');
+    if (typeof dialog.showModal !== 'function') return;
+    var video = dialog.querySelector('video');
+    var direct = dialog.querySelector('.{{c}}__direct');
+    var message = dialog.querySelector('.{{c}}__message');
 
     function close() { if (dialog.open) dialog.close(); }
 
     root.querySelectorAll('.{{c}}__tile').forEach(function (tile) {
-      tile.addEventListener('click', function () {
-        var drive = tile.dataset.driveId;
-        if (dialog.open || !/^[A-Za-z0-9_-]+$/.test(drive || '')) return;
+      tile.addEventListener('click', function (e) {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
         dialog.classList.toggle('is-vertical', tile.dataset.orientation === 'vertical');
-        player.setAttribute('aria-label', tile.dataset.title);
-        fallback.href = 'https://drive.google.com/file/d/' + drive + '/view';
-        status.textContent = '';
+        dialog.setAttribute('aria-label', tile.dataset.title);
+        video.setAttribute('aria-label', tile.dataset.title);
+        message.textContent = '';
+        direct.href = tile.href;
+        video.poster = tile.dataset.poster;
+        video.src = tile.href;
         dialog.showModal();
-        // Try the original MP4 without a new upload or a Drive iframe.
-        player.src = 'https://drive.usercontent.google.com/download?id=' + drive + '&export=download&confirm=t';
-        // If autoplay is declined, the native Play control remains available.
-        var playback = player.play();
+
+        // Keep the play request inside the tap/click gesture. If the browser
+        // declines it, the native controls are still available.
+        var playback = video.play();
         if (playback) playback.catch(function () {});
       });
     });
 
-    player.addEventListener('error', function () {
-      if (dialog.open && player.hasAttribute('src')) {
-        status.textContent = 'Inline playback couldn’t start. ';
+    video.addEventListener('error', function () {
+      if (dialog.open && video.hasAttribute('src') && video.error) {
+        message.textContent = 'Could not play here. Try Open MP4.';
       }
     });
-
     dialog.addEventListener('close', function () {
       if (dialog.open) return;
-      player.pause();
-      player.removeAttribute('src');
-      player.load();
-      fallback.removeAttribute('href');
-      status.textContent = '';
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
     });
     dialog.querySelector('.{{c}}__close').addEventListener('click', close);
-    dialog.addEventListener('click', function (event) {
-      if (event.target === dialog) close();
-    });
+    dialog.addEventListener('click', function (e) { if (e.target === dialog) close(); });
   })();
   </script>
 </section>
