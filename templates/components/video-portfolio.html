@@ -1,10 +1,9 @@
 {#
 Video portfolio grid: one tile per video, driven entirely by page front matter.
 Each tile shows a square key frame plus date, location, title, and description.
-Videos live on Google Drive; a tile's `drive_id` selects the Drive /preview embed.
-Clicking a tile opens a single shared <dialog> lightbox and loads the embed;
-Esc, the close button, or a click on the dimmed backdrop closes it and unloads
-the iframe so playback stops. `orientation = "vertical"` sizes the player 9:16.
+Each tile may select an approved `video_url` (native MP4), `youtube_id`, or
+legacy `drive_id`. Clicking a tile opens a single shared <dialog> lightbox.
+Closing it unloads both players. Drive remains available without changing sharing. `orientation = "vertical"` sizes the player 9:16.
 #}
 {% macro video_portfolio(data) %}
 {% set c = 'c-video-portfolio' %}
@@ -16,7 +15,9 @@ the iframe so playback stops. `orientation = "vertical"` sizes the player 9:16.
       {% for video in data.videos %}
       <li class="{{c}}__item">
         <button type="button" class="{{c}}__tile"
-                data-drive-id="{{ video.drive_id }}"
+                data-drive-id="{{ video.drive_id | default(value='') }}"
+                data-video-url="{{ video.video_url | default(value='') }}"
+                data-youtube-id="{{ video.youtube_id | default(value='') }}"
                 data-orientation="{{ video.orientation | default(value='horizontal') }}"
                 data-title="{{ video.title }}"
                 aria-label="Play video: {{ video.title }}">
@@ -38,7 +39,12 @@ the iframe so playback stops. `orientation = "vertical"` sizes the player 9:16.
   <dialog class="{{c}}__dialog" aria-label="Video player">
     <button type="button" class="{{c}}__close" aria-label="Close video">&times;</button>
     <div class="{{c}}__frame">
-      <iframe title="Video player" allow="autoplay; fullscreen" allowfullscreen></iframe>
+      <video controls playsinline preload="none" hidden></video>
+      <iframe title="Video player" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen hidden></iframe>
+    </div>
+    <div class="{{c}}__fallback" hidden>
+      <span>Having trouble playing the video?</span>
+      <a target="_blank" rel="noopener noreferrer">Open original video</a>
     </div>
   </dialog>
 
@@ -47,20 +53,59 @@ the iframe so playback stops. `orientation = "vertical"` sizes the player 9:16.
     var root = document.currentScript.closest('.{{c}}');
     var dialog = root.querySelector('.{{c}}__dialog');
     var iframe = dialog.querySelector('iframe');
+    var player = dialog.querySelector('video');
+    var fallback = dialog.querySelector('.{{c}}__fallback');
+    var link = fallback.querySelector('a');
 
     function close() { if (dialog.open) dialog.close(); }
 
+    function reset() {
+      player.pause();
+      player.removeAttribute('src');
+      player.load();
+      player.hidden = true;
+      iframe.src = 'about:blank';
+      iframe.hidden = true;
+      fallback.hidden = true;
+      link.removeAttribute('href');
+    }
+
     root.querySelectorAll('.{{c}}__tile').forEach(function (tile) {
       tile.addEventListener('click', function () {
+        if (dialog.open) return;
+        var drive = tile.dataset.driveId;
+        var youtube = tile.dataset.youtubeId;
+        var nativeUrl = tile.dataset.videoUrl;
+        if (!nativeUrl && !youtube && !drive) return;
         dialog.classList.toggle('is-vertical', tile.dataset.orientation === 'vertical');
         iframe.title = tile.dataset.title;
-        iframe.src = 'https://drive.google.com/file/d/' + tile.dataset.driveId + '/preview?autoplay=1';
+        player.setAttribute('aria-label', tile.dataset.title);
+
+        // Keep playback in the page; do not force mobile visitors into a new tab.
         dialog.showModal();
+        if (nativeUrl) {
+          player.hidden = false;
+          player.src = nativeUrl;
+          link.href = nativeUrl;
+          // A click is a user gesture. Native controls remain available if
+          // the browser declines autoplay.
+          var playback = player.play();
+          if (playback) playback.catch(function () {});
+        } else if (youtube) {
+          iframe.hidden = false;
+          iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(youtube) + '?autoplay=1&playsinline=1';
+          link.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(youtube);
+        } else {
+          iframe.hidden = false;
+          iframe.src = 'https://drive.google.com/file/d/' + encodeURIComponent(drive) + '/preview?autoplay=1';
+          link.href = 'https://drive.google.com/file/d/' + encodeURIComponent(drive) + '/view';
+        }
+        fallback.hidden = false;
       });
     });
 
-    // Unload the embed whenever the dialog closes (Esc, button, backdrop) to stop playback.
-    dialog.addEventListener('close', function () { iframe.src = 'about:blank'; });
+    // Unload the active player when closing, including via Escape.
+    dialog.addEventListener('close', function () { if (!dialog.open) reset(); });
     dialog.querySelector('.{{c}}__close').addEventListener('click', close);
     // Clicks on the dialog element itself (not its children) land on the backdrop area.
     dialog.addEventListener('click', function (e) { if (e.target === dialog) close(); });
