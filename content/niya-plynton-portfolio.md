@@ -13,7 +13,11 @@ title = "Niya Plynton"
 description = "Video portfolio: short-form video journalism and social content."
 
 # Each [[extra.content_blocks.videos]] entry becomes one tile, in this order.
-#   drive_id    — the ID from the Google Drive share link (.../file/d/<ID>/view)
+#   video_url   — approved HTTPS MP4 URL, served with byte-range support
+#   youtube_id  — approved YouTube video ID (inline privacy-enhanced embed)
+#   drive_id    — existing Drive share ID (legacy fallback)
+# Set one playback source; video_url takes precedence over youtube_id, then drive_id.
+# Do not migrate restricted videos to public hosting without authorization.
 #   image       — square key frame under static/
 #   orientation — "horizontal" (16:9, default) or "vertical" (9:16)
 [[extra.content_blocks]]
