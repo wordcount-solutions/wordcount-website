@@ -1,10 +1,7 @@
 /*
  * Styles for the video-portfolio content block (templates/components/video-portfolio.html).
  * The grid is 3 square tiles across on desktop, 2 on tablets, 1 on phones.
- * The lightbox is a native <dialog>: it is sized to the video's aspect ratio
- * (16:9 or 9:16) so it fills most of the viewport while leaving a border of
- * dimmed page around it. The dialog has no padding, so any click whose target is
- * the dialog element itself came from the backdrop and closes the player.
+ * The native player reserves room for its close button in the viewport.
  */
 
 .c-video-portfolio {
@@ -117,22 +114,26 @@
   color: #555;
 }
 
-/* Lightbox */
+/* Native video lightbox */
 .c-video-portfolio__dialog {
-  /* Largest 16:9 box that fits in 92% of the viewport. */
-  width: min(92vw, calc(88vh * 16 / 9));
+  width: min(92vw, calc((88vh - 88px) * 16 / 9));
+  width: min(92vw, calc((88dvh - 88px) * 16 / 9));
+  min-width: min(240px, 92vw);
   max-width: none;
-  max-height: none;
+  max-height: 94vh;
+  max-height: 94dvh;
   padding: 0;
   border: 0;
   border-radius: 12px;
-  overflow: visible;
+  overflow: auto;
   background: black;
+  color: white;
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
 }
 
 .c-video-portfolio__dialog.is-vertical {
-  width: min(92vw, calc(88vh * 9 / 16));
+  width: min(92vw, calc((88vh - 88px) * 9 / 16));
+  width: min(92vw, calc((88dvh - 88px) * 9 / 16));
 }
 
 .c-video-portfolio__dialog::backdrop {
@@ -143,39 +144,54 @@
 .c-video-portfolio__frame {
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: 12px;
 }
 
 .c-video-portfolio__dialog.is-vertical .c-video-portfolio__frame {
   aspect-ratio: 9 / 16;
+  max-height: calc(84vh - 54px);
+  max-height: calc(84dvh - 54px);
 }
 
-.c-video-portfolio__frame iframe {
+.c-video-portfolio__frame video {
   display: block;
   width: 100%;
   height: 100%;
-  border: 0;
+  max-height: calc(84vh - 54px);
+  max-height: calc(84dvh - 54px);
+  object-fit: contain;
+}
+
+.c-video-portfolio__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px 0 16px;
+}
+
+.c-video-portfolio__direct {
+  color: white;
+  text-decoration: underline;
 }
 
 .c-video-portfolio__close {
-  position: absolute;
-  top: -44px;
-  right: -4px;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   background: none;
   color: white;
-  font-size: 36px;
-  line-height: 40px;
+  font-size: 32px;
+  line-height: 44px;
   cursor: pointer;
-  opacity: 0.8;
 }
 
-.c-video-portfolio__close:hover,
-.c-video-portfolio__close:focus-visible {
-  opacity: 1;
+.c-video-portfolio__message {
+  margin: 0;
+  padding: 8px 16px;
+}
+
+.c-video-portfolio__message:empty {
+  display: none;
 }
 
 @media only screen and (max-width: 1024px) {

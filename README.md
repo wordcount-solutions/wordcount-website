@@ -227,6 +227,14 @@ All files in `static/` are copied directly to `public/` during the build process
 - **Other Images**: `static/images/` → `public/images/`
 - **CSS/JS**: Place in `static/css/` or `static/js/` as needed
 
+### Portfolio videos
+
+The portfolio uses same-site MP4s under `static/videos/portfolio/`. Set the
+page's `mp4` field to the matching path without the `static/` prefix. Keep
+full-quality originals outside the repository. For new clips, export a
+mobile copy using H.264 video with YUV 4:2:0 pixels, AAC audio, and the MP4
+metadata at the start of the file (FFmpeg's `-movflags +faststart`).
+
 ## Configuration
 
 ### Main Configuration (`config.toml`)

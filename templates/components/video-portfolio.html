@@ -1,10 +1,9 @@
 {#
 Video portfolio grid: one tile per video, driven entirely by page front matter.
 Each tile shows a square key frame plus date, location, title, and description.
-Videos live on Google Drive; a tile's `drive_id` selects the Drive /preview embed.
-Clicking a tile opens a single shared <dialog> lightbox and loads the embed;
-Esc, the close button, or a click on the dimmed backdrop closes it and unloads
-the iframe so playback stops. `orientation = "vertical"` sizes the player 9:16.
+A tile links to an MP4 and opens it in a shared native player when supported.
+The MP4 loads only after a click; closing the dialog stops and unloads it.
+The link still opens the MP4 directly without JavaScript.
 #}
 {% macro video_portfolio(data) %}
 {% set c = 'c-video-portfolio' %}
@@ -15,8 +14,8 @@ the iframe so playback stops. `orientation = "vertical"` sizes the player 9:16.
     <ul class="{{c}}__grid list-reset">
       {% for video in data.videos %}
       <li class="{{c}}__item">
-        <button type="button" class="{{c}}__tile"
-                data-drive-id="{{ video.drive_id }}"
+        <a class="{{c}}__tile" href="{{ get_url(path=video.mp4) }}"
+                data-poster="{{ get_url(path=video.image) }}"
                 data-orientation="{{ video.orientation | default(value='horizontal') }}"
                 data-title="{{ video.title }}"
                 aria-label="Play video: {{ video.title }}">
@@ -24,7 +23,7 @@ the iframe so playback stops. `orientation = "vertical"` sizes the player 9:16.
             <img src="{{ get_url(path=video.image) }}" alt="" loading="lazy" width="640" height="640">
             <span class="{{c}}__play" aria-hidden="true"><i class="ion ion-ios-play"></i></span>
           </span>
-        </button>
+        </a>
         <div class="{{c}}__meta">
           <p class="{{c}}__when-where">{{ video.date }}{% if video.location %} · {{ video.location }}{% endif %}</p>
           <h3 class="{{c}}__video-title">{{ video.title }}</h3>
@@ -36,36 +35,60 @@ the iframe so playback stops. `orientation = "vertical"` sizes the player 9:16.
   </div>
 
   <dialog class="{{c}}__dialog" aria-label="Video player">
-    <button type="button" class="{{c}}__close" aria-label="Close video">&times;</button>
-    <div class="{{c}}__frame">
-      <iframe title="Video player" allow="autoplay; fullscreen" allowfullscreen></iframe>
+    <div class="{{c}}__toolbar">
+      <a class="{{c}}__direct">Open MP4</a>
+      <button type="button" class="{{c}}__close" aria-label="Close video" autofocus>&times;</button>
     </div>
+    <div class="{{c}}__frame">
+      <video controls playsinline preload="none" aria-label="Video player"></video>
+    </div>
+    <p class="{{c}}__message" role="status"></p>
   </dialog>
 
   <script>
   (function () {
     var root = document.currentScript.closest('.{{c}}');
     var dialog = root.querySelector('.{{c}}__dialog');
-    var iframe = dialog.querySelector('iframe');
+    if (typeof dialog.showModal !== 'function') return;
+    var video = dialog.querySelector('video');
+    var direct = dialog.querySelector('.{{c}}__direct');
+    var message = dialog.querySelector('.{{c}}__message');
 
     function close() { if (dialog.open) dialog.close(); }
 
     root.querySelectorAll('.{{c}}__tile').forEach(function (tile) {
-      tile.addEventListener('click', function () {
+      tile.addEventListener('click', function (e) {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
         dialog.classList.toggle('is-vertical', tile.dataset.orientation === 'vertical');
-        iframe.title = tile.dataset.title;
-        iframe.src = 'https://drive.google.com/file/d/' + tile.dataset.driveId + '/preview?autoplay=1';
+        dialog.setAttribute('aria-label', tile.dataset.title);
+        video.setAttribute('aria-label', tile.dataset.title);
+        message.textContent = '';
+        direct.href = tile.href;
+        video.poster = tile.dataset.poster;
+        video.src = tile.href;
         dialog.showModal();
+
+        // Keep the play request inside the tap/click gesture. If the browser
+        // declines it, the native controls are still available.
+        var playback = video.play();
+        if (playback) playback.catch(function () {});
       });
     });
 
-    // Unload the embed whenever the dialog closes (Esc, button, backdrop) to stop playback.
-    dialog.addEventListener('close', function () { iframe.src = 'about:blank'; });
+    video.addEventListener('error', function () {
+      if (dialog.open && video.hasAttribute('src') && video.error) {
+        message.textContent = 'Could not play here. Try Open MP4.';
+      }
+    });
+    dialog.addEventListener('close', function () {
+      if (dialog.open) return;
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    });
     dialog.querySelector('.{{c}}__close').addEventListener('click', close);
-    // Clicks on the dialog element itself (not its children) land on the backdrop area.
     dialog.addEventListener('click', function (e) { if (e.target === dialog) close(); });
-    // Esc is handled natively by <dialog> while focus is on this page. After a click
-    // inside the Drive player, keystrokes go to Google's cross-origin iframe instead.
   })();
   </script>
 </section>
